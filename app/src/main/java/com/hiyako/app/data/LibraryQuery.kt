@@ -29,7 +29,7 @@ object LibraryQuery {
     private fun sorted(list: List<Anime>, key: SortKey): List<Anime> = when (key) {
         SortKey.NAME -> list.sortedBy { it.title.lowercase() }
         SortKey.YEAR -> list.sortedByDescending { it.year }
-        else -> list.sortedByDescending { it.mal }
+        else -> list.sortedByDescending { it.score }
     }
 
     fun run(query: String, filter: LibraryFilter, showAdult: Boolean): List<Anime> {

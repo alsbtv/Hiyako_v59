@@ -43,7 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hiyako.app.data.Anime
-import com.hiyako.app.data.Seed
+import com.hiyako.app.data.Catalog
 import com.hiyako.app.data.Snack
 import com.hiyako.app.data.Store
 import com.hiyako.app.data.t
@@ -78,14 +78,15 @@ fun HomeScreen(onMenu: () -> Unit, onOpen: (String) -> Unit, onSearch: () -> Uni
         }
     }
     val showAdult = toggles["adult"] ?: true
-    val all = remember(showAdult) { Seed.anime.filter { showAdult || !it.adult } }
+    val catalog by Catalog.all.collectAsState()
+    val all = remember(showAdult, catalog) { catalog.filter { showAdult || !it.adult } }
     val hero = remember(all) { all.sortedByDescending { it.likes }.take(5) }
     val recent = remember(all) {
         all.sortedWith(compareByDescending<Anime> { it.status == "On Going" }.thenByDescending { it.year })
     }
     val trending = remember(all) { all.sortedByDescending { it.likes } }
     val popular = remember(all) { all.sortedByDescending { it.votes } }
-    val top = remember(all) { all.sortedByDescending { it.mal } }
+    val top = remember(all) { all.sortedByDescending { it.score } }
     val dub = remember(all) { all.filter { it.dub }.sortedByDescending { it.year } }
     val movies = remember(all) { all.filter { it.type == "Movie" } }
     val unread = notifs.any { !it.read }
@@ -105,7 +106,7 @@ fun HomeScreen(onMenu: () -> Unit, onOpen: (String) -> Unit, onSearch: () -> Uni
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(history.take(10), key = { "${it.animeId}:${it.ep}" }) { h ->
-                                val a = Seed.anime(h.animeId)
+                                val a = catalog.firstOrNull { it.id == h.animeId }
                                 if (a != null) {
                                     val progress = if (h.durSec > 0) h.posSec.toFloat() / h.durSec else 0f
                                     ContinueCard(a, h.ep, a.episodes, progress, relTime(h.at, ar)) { onOpen(a.id) }

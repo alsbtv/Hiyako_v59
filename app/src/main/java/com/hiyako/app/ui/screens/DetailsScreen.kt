@@ -55,7 +55,7 @@ import coil.compose.AsyncImage
 import com.hiyako.app.data.Anime
 import com.hiyako.app.data.HistoryEntry
 import com.hiyako.app.data.Pics
-import com.hiyako.app.data.Seed
+import com.hiyako.app.data.Catalog
 import com.hiyako.app.data.Snack
 import com.hiyako.app.data.Store
 import com.hiyako.app.data.WatchStatus
@@ -87,7 +87,8 @@ private val tabsEn = listOf("Details", "Episodes", "Watch History", "Favorite Ep
 
 @Composable
 fun DetailsScreen(id: String, onBack: () -> Unit, onOpen: (String) -> Unit) {
-    val a = Seed.anime(id)
+    val catalog by Catalog.all.collectAsState()
+    val a = catalog.firstOrNull { it.id == id }
     if (a == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EmptyState() }
     } else {
@@ -245,7 +246,7 @@ private fun DetailsContent(a: Anime, onBack: () -> Unit, onOpen: (String) -> Uni
                             Spacer(Modifier.height(8.dp))
                             val showAr = if (translated) !ar else ar
                             Text(
-                                if (showAr) a.synopsisAr else a.synopsisEn,
+                                a.synopsis(showAr),
                                 color = p.textDim, fontSize = 13.sp, lineHeight = 21.sp
                             )
                             Spacer(Modifier.height(12.dp))
@@ -342,7 +343,7 @@ private fun DetailsContent(a: Anime, onBack: () -> Unit, onOpen: (String) -> Uni
                     }
                 }
                 else -> {
-                    val sim = Seed.anime.filter { it.id != a.id }
+                    val sim = Catalog.everything().filter { it.id != a.id }
                         .map { it to it.genres.count { g -> g in a.genres } }
                         .filter { it.second > 0 }
                         .sortedByDescending { it.second }

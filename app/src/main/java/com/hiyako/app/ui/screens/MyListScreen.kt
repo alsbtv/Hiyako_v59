@@ -37,7 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hiyako.app.data.Anime
-import com.hiyako.app.data.Seed
+import com.hiyako.app.data.Catalog
 import com.hiyako.app.data.Store
 import com.hiyako.app.data.t
 import com.hiyako.app.ui.components.AppIcons
@@ -59,6 +59,7 @@ import com.hiyako.app.ui.theme.LocalPalette
 fun MyListScreen(onOpen: (String) -> Unit) {
     val p = LocalPalette.current
     val ar = isArabic()
+    val catalog by Catalog.all.collectAsState()
     val watchlist by Store.watchlist.collectAsState()
     val colls by Store.collections.collectAsState()
     val offline by Store.offline.collectAsState()
@@ -79,8 +80,8 @@ fun MyListScreen(onOpen: (String) -> Unit) {
     val keep: (Anime) -> Boolean = { !offlineOnly || it.id in offIds }
     val detailTitle = if (statusSel != null) t(statusSel.statusKey()) else (colSel?.name ?: "")
     val detailList = when {
-        statusSel != null -> Seed.anime.filter { watchlist[it.id] == statusSel && keep(it) }
-        colSel != null -> colSel.ids.mapNotNull { Seed.anime(it) }.filter(keep)
+        statusSel != null -> catalog.filter { watchlist[it.id] == statusSel && keep(it) }
+        colSel != null -> colSel.ids.mapNotNull { cid -> catalog.firstOrNull { it.id == cid } }.filter(keep)
         else -> emptyList()
     }
 
@@ -121,7 +122,7 @@ fun MyListScreen(onOpen: (String) -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     row.forEach { s ->
-                        val count = Seed.anime.count { watchlist[it.id] == s && keep(it) }
+                        val count = catalog.count { watchlist[it.id] == s && keep(it) }
                         ListTile(t(s.statusKey()), count, s.gradA(), s.gradB(), Modifier.weight(1f)) {
                             selected = "s:" + s.name
                         }

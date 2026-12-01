@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hiyako.app.data.Anime
 import com.hiyako.app.data.HistoryEntry
-import com.hiyako.app.data.Seed
+import com.hiyako.app.data.Catalog
 import com.hiyako.app.data.Store
 import com.hiyako.app.ui.theme.LocalPalette
 import java.text.SimpleDateFormat
@@ -59,7 +59,7 @@ fun LazyListScope.animeGrid(list: List<Anime>, columns: Int, onOpen: (String) ->
 
 @Composable
 fun HistoryRow(e: HistoryEntry, onClick: () -> Unit) {
-    val a = Seed.anime(e.animeId) ?: return
+    val a = Catalog.byId(e.animeId) ?: return
     val p = LocalPalette.current
     val ar = isArabic()
     val pct = if (e.durSec > 0) (e.posSec * 100 / e.durSec).coerceIn(0, 100) else 0

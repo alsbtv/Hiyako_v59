@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.hiyako.app.data.Catalog
 import com.hiyako.app.data.Seed
 import com.hiyako.app.data.Snack
 import com.hiyako.app.data.Store
@@ -165,7 +166,7 @@ fun MainScreen() {
                                         Target.LIBRARY -> navController.navigateToTab(Routes.LIBRARY)
                                         Target.PROFILE -> navController.navigateToTab(Routes.PROFILE)
                                         Target.RANDOM -> {
-                                            val pick = Seed.anime.random()
+                                            val pick = Catalog.everything().random()
                                             navController.navigate(Routes.details(pick.id))
                                         }
                                         Target.SOON -> Store.snack.value = Snack(soonMsg)

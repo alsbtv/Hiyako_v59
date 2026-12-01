@@ -96,7 +96,7 @@ fun AnimeCard(a: Anime, onClick: () -> Unit, onMore: () -> Unit, modifier: Modif
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(AppIcons.star, null, tint = Color(0xFFFFC107), modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(3.dp))
-            Text("${a.mal}", color = p.textDim, fontSize = 10.sp)
+            Text("${a.score}", color = p.textDim, fontSize = 10.sp)
             Spacer(Modifier.width(4.dp))
             Text("(${a.votes / 1000}K)", color = p.textDim.copy(alpha = 0.7f), fontSize = 9.sp)
         }

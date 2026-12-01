@@ -90,7 +90,7 @@ object Store {
         val entry = HistoryEntry(id, ep, pos, dur, System.currentTimeMillis())
         history.value = listOf(entry) + history.value.filter { !(it.animeId == id && it.ep == ep) }
         if (pos >= dur * 95 / 100) {
-            val a = Seed.anime(id)
+            val a = Catalog.byId(id)
             if (a != null && ep >= a.episodes && watchlist.value[id] != WatchStatus.COMPLETED) setStatus(id, WatchStatus.COMPLETED)
         }
         save()

@@ -37,7 +37,13 @@ data class Anime(
     val tags: List<String> = emptyList(),
     val nextEp: Int = 0,
     val nextEpAt: Long = 0L
-)
+) {
+    /** MAL score when known, otherwise the AniList score (MAL comes from Jikan in a later phase). */
+    val score: Double get() = if (mal > 0.0) mal else al
+
+    /** Synopsis in the app language, falling back to English when no Arabic text exists. */
+    fun synopsis(ar: Boolean): String = if (ar && synopsisAr.isNotEmpty()) synopsisAr else synopsisEn
+}
 
 data class HistoryEntry(val animeId: String, val ep: Int, val posSec: Int, val durSec: Int, val at: Long)
 

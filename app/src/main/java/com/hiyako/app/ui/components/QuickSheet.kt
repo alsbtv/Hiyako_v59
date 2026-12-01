@@ -74,7 +74,7 @@ fun QuickSheet(a: Anime, onDismiss: () -> Unit, onOpen: (String) -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                if (ar) a.synopsisAr else a.synopsisEn,
+                a.synopsis(ar),
                 color = p.textDim, fontSize = 13.sp, lineHeight = 20.sp,
                 maxLines = 4, overflow = TextOverflow.Ellipsis
             )

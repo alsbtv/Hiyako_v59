@@ -21,6 +21,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hiyako.app.data.Anime
+import com.hiyako.app.data.Catalog
 import com.hiyako.app.data.Seed
 import com.hiyako.app.data.WatchStatus
 import com.hiyako.app.data.t
@@ -75,15 +78,17 @@ fun Pill(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifie
 fun RatingRow(a: Anime) {
     val p = LocalPalette.current
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Row(
-            Modifier.clip(RoundedCornerShape(6.dp)).background(MalBlue).padding(horizontal = 6.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("MAL", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Black)
-            Spacer(Modifier.width(4.dp))
-            Text("${a.mal}", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        if (a.mal > 0.0) {
+            Row(
+                Modifier.clip(RoundedCornerShape(6.dp)).background(MalBlue).padding(horizontal = 6.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("MAL", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Black)
+                Spacer(Modifier.width(4.dp))
+                Text("${a.mal}", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(8.dp))
         }
-        Spacer(Modifier.width(8.dp))
         Icon(AppIcons.star, null, tint = Color(0xFFFFC107), modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(3.dp))
         Text("${a.al}", color = p.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -159,7 +164,9 @@ fun AvatarCircle(idx: Int, size: Dp, modifier: Modifier = Modifier) {
 
 @Composable
 fun CoverArt(idx: Int, modifier: Modifier = Modifier) {
-    val a = Seed.anime[idx.mod(Seed.anime.size)]
+    val seed = Seed.anime[idx.mod(Seed.anime.size)]
+    val catalog by Catalog.all.collectAsState()
+    val a = catalog.firstOrNull { it.id == seed.id } ?: seed
     Box(modifier) {
         AnimeBackdrop(a, Modifier.fillMaxSize())
         Text(

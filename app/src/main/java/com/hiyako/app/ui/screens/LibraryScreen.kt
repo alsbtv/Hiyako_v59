@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hiyako.app.data.Anime
+import com.hiyako.app.data.Catalog
 import com.hiyako.app.data.LibraryFilter
 import com.hiyako.app.data.LibraryQuery
 import com.hiyako.app.data.SortKey
@@ -80,7 +81,8 @@ fun LibraryScreen(onOpen: (String) -> Unit) {
     val gc = gridColumns()
     val showAdult = toggles["adult"] ?: true
     LaunchedEffect(Unit) { TaxonomyRepository.ensureLoaded() }
-    val results = remember(query, filter, showAdult) { LibraryQuery.run(query, filter, showAdult) }
+    val catalog by Catalog.all.collectAsState()
+    val results = remember(query, filter, showAdult, catalog) { LibraryQuery.run(query, filter, showAdult) }
     val activeCount = filter.activeCount
     val open: (String) -> Unit = { id ->
         if (query.isNotBlank()) Store.addRecent(query.trim())
