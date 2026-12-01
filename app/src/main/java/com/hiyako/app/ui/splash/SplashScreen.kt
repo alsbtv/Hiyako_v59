@@ -33,8 +33,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hiyako.app.ui.components.onAccentColor
 import com.hiyako.app.ui.theme.LocalPalette
-import com.hiyako.app.ui.theme.grad
 import kotlinx.coroutines.delay
 
 @Composable
@@ -61,10 +61,14 @@ fun SplashScreen(onFinished: () -> Unit) {
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.alpha(a)) {
             Box(
-                Modifier.size(88.dp).scale(pulse * 0.92f).clip(RoundedCornerShape(26.dp)).background(grad(p.accentL, p.accent2L)),
+                Modifier.size(88.dp).scale(pulse * 0.92f).clip(RoundedCornerShape(26.dp)).background(p.accent),
                 contentAlignment = Alignment.Center
             ) {
-                Text("H", color = Color.White, fontSize = 48.sp, fontWeight = FontWeight.Black)
+                Box(
+                    Modifier.size(88.dp)
+                        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent)))
+                )
+                Text("H", color = onAccentColor(), fontSize = 48.sp, fontWeight = FontWeight.Black)
             }
             Spacer(Modifier.height(18.dp))
             Text("Hiyako", color = p.text, fontSize = 34.sp, fontWeight = FontWeight.Black)

@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hiyako.app.data.Anime
+import com.hiyako.app.data.Pics
 import com.hiyako.app.data.genreLabel
 import com.hiyako.app.ui.theme.LocalPalette
 import kotlinx.coroutines.delay
@@ -75,13 +76,15 @@ fun HeroCarousel(
                     .clickable { onTap(a) }
             ) {
                 AnimeBackdrop(a, Modifier.fillMaxSize())
-                Text(
-                    a.motif,
-                    color = Color.White.copy(alpha = 0.14f),
-                    fontSize = 90.sp,
-                    fontWeight = FontWeight.Black,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)
-                )
+                if (Pics.banner(a.id).isEmpty()) {
+                    Text(
+                        a.motif,
+                        color = Color.White.copy(alpha = 0.14f),
+                        fontSize = 90.sp,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)
+                    )
+                }
                 Box(
                     Modifier.align(Alignment.BottomStart).fillMaxWidth().height(110.dp)
                         .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))

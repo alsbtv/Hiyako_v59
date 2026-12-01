@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hiyako.app.data.Anime
+import com.hiyako.app.data.Pics
 import com.hiyako.app.data.t
 import com.hiyako.app.ui.theme.LocalPalette
 import com.hiyako.app.ui.theme.grad
@@ -34,14 +35,18 @@ import com.hiyako.app.ui.theme.grad
 @Composable
 fun PosterArt(a: Anime, modifier: Modifier = Modifier, variant: Int = 0) {
     val p = LocalPalette.current
-    Box(modifier.clip(RoundedCornerShape(12.dp)).background(grad(a.colorA, a.colorB))) {
-        Text(
-            a.motif,
-            color = Color.White.copy(alpha = 0.16f),
-            fontSize = 44.sp,
-            fontWeight = FontWeight.Black,
-            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
-        )
+    val hasImage = Pics.poster(a.id).isNotEmpty()
+    Box(modifier.clip(RoundedCornerShape(12.dp))) {
+        PosterImage(a, Modifier.matchParentSize())
+        if (!hasImage) {
+            Text(
+                a.motif,
+                color = Color.White.copy(alpha = 0.16f),
+                fontSize = 44.sp,
+                fontWeight = FontWeight.Black,
+                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
+            )
+        }
         Box(
             Modifier.align(Alignment.BottomStart).fillMaxWidth().height(56.dp)
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f))))
@@ -102,8 +107,11 @@ fun AnimeCard(a: Anime, onClick: () -> Unit, onMore: () -> Unit, modifier: Modif
 fun ContinueCard(a: Anime, ep: Int, total: Int, progress: Float, ago: String, onClick: () -> Unit) {
     val p = LocalPalette.current
     Column(Modifier.width(180.dp).clickable(onClick = onClick)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).background(grad(a.colorA, a.colorB))) {
-            Text(a.motif, color = Color.White.copy(alpha = 0.2f), fontSize = 26.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.Center))
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp))) {
+            AnimeBackdrop(a, Modifier.matchParentSize())
+            if (Pics.banner(a.id).isEmpty()) {
+                Text(a.motif, color = Color.White.copy(alpha = 0.2f), fontSize = 26.sp, fontWeight = FontWeight.Black, modifier = Modifier.align(Alignment.Center))
+            }
             Text(
                 "Episode $ep /$total", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 6.dp, vertical = 2.dp)
@@ -144,8 +152,8 @@ fun ShimmerBox(modifier: Modifier = Modifier) {
 fun EmptyState(modifier: Modifier = Modifier) {
     val p = LocalPalette.current
     Column(modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(72.dp).clip(CircleShape).background(grad(p.accentL, p.accent2L)), contentAlignment = Alignment.Center) {
-            Icon(AppIcons.tv, null, tint = Color.White, modifier = Modifier.size(32.dp))
+        Box(Modifier.size(72.dp).clip(CircleShape).background(p.accent), contentAlignment = Alignment.Center) {
+            Icon(AppIcons.tv, null, tint = onAccentColor(), modifier = Modifier.size(32.dp))
         }
         Spacer(Modifier.height(14.dp))
         Text(t("empty"), color = p.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)

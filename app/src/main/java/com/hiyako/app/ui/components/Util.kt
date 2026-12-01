@@ -24,19 +24,35 @@ fun isArabic(): Boolean {
 @Composable
 fun tr(ar: String, en: String): String = if (isArabic()) ar else en
 
-/** Real picture from a trusted link when one is filled in Pics; otherwise a plain colored placeholder. */
+/** Real picture from a trusted link when one exists; the colored placeholder sits underneath and stays if loading fails. */
 @Composable
 fun AnimeBackdrop(a: Anime, modifier: Modifier = Modifier) {
     val url = Pics.banner(a.id)
-    if (url.isEmpty()) {
-        Box(modifier.background(grad(a.colorA, a.colorB)))
-    } else {
-        AsyncImage(
-            model = url,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = modifier
-        )
+    Box(modifier.background(grad(a.colorA, a.colorB))) {
+        if (url.isNotEmpty()) {
+            AsyncImage(
+                model = url,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize()
+            )
+        }
+    }
+}
+
+/** Portrait poster for cards: real image when a link exists, colored placeholder underneath. */
+@Composable
+fun PosterImage(a: Anime, modifier: Modifier = Modifier) {
+    val url = Pics.poster(a.id)
+    Box(modifier.background(grad(a.colorA, a.colorB))) {
+        if (url.isNotEmpty()) {
+            AsyncImage(
+                model = url,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize()
+            )
+        }
     }
 }
 

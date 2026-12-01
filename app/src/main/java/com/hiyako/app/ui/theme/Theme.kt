@@ -8,6 +8,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -35,7 +37,10 @@ fun HiyakoTheme(content: @Composable () -> Unit) {
         MaterialTheme(
             colorScheme = darkColorScheme(
                 primary = palette.accent,
-                onPrimary = palette.bg,
+                onPrimary = if (palette.accent.luminance() > 0.4f) palette.bg else Color.White,
+                primaryContainer = palette.accent,
+                onPrimaryContainer = if (palette.accent.luminance() > 0.4f) palette.bg else Color.White,
+                surfaceTint = Color.Transparent,
                 secondary = palette.accent2,
                 background = palette.bg,
                 onBackground = palette.text,
