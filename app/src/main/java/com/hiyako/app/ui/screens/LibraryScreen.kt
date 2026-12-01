@@ -2,10 +2,11 @@ package com.hiyako.app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,12 +21,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,10 +44,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hiyako.app.data.Anime
-import com.hiyako.app.data.Seed
+import com.hiyako.app.data.LibraryFilter
+import com.hiyako.app.data.LibraryQuery
+import com.hiyako.app.data.SortKey
+import com.hiyako.app.data.StatusFilter
 import com.hiyako.app.data.Store
+import com.hiyako.app.data.TaxonomyRepository
+import com.hiyako.app.data.TaxonomyState
 import com.hiyako.app.data.genreLabel
-import com.hiyako.app.data.matchScore
+import com.hiyako.app.data.normalizeText
 import com.hiyako.app.data.t
 import com.hiyako.app.ui.components.AppIcons
 import com.hiyako.app.ui.components.HiyakoTextField
@@ -56,32 +66,7 @@ import com.hiyako.app.ui.components.onAccentColor
 import com.hiyako.app.ui.components.tr
 import com.hiyako.app.ui.theme.LocalPalette
 
-private fun sortList(list: List<Anime>, key: String): List<Anime> = when (key) {
-    "name" -> list.sortedBy { it.title.lowercase() }
-    "year" -> list.sortedByDescending { it.year }
-    else -> list.sortedByDescending { it.mal }
-}
-
-private fun compute(query: String, genres: Set<String>, sortKey: String, statusFilter: String, showAdult: Boolean): List<Anime> {
-    val q = query.trim()
-    var list = Seed.anime.filter { a -> (showAdult || !a.adult) && genres.all { g -> g in a.genres } }
-    list = when (statusFilter) {
-        "airing" -> list.filter { it.status == "On Going" }
-        "finished" -> list.filter { it.status == "Completed" }
-        else -> list
-    }
-    if (q.isNotEmpty()) {
-        val scored = list.map { it to matchScore(it, q) }.filter { it.second > 0 }
-        list = if (sortKey == "relevance") {
-            scored.sortedByDescending { it.second }.map { it.first }
-        } else {
-            sortList(scored.map { it.first }, sortKey)
-        }
-    } else {
-        list = sortList(list, if (sortKey == "relevance") "rating" else sortKey)
-    }
-    return list
-}
+private const val TAGS_SHOWN = 80
 
 @Composable
 fun LibraryScreen(onOpen: (String) -> Unit) {
@@ -89,17 +74,14 @@ fun LibraryScreen(onOpen: (String) -> Unit) {
     val recents by Store.recents.collectAsState()
     val toggles by Store.toggles.collectAsState()
     var query by remember { mutableStateOf("") }
-    var genres by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var sortKey by remember { mutableStateOf("relevance") }
-    var statusFilter by remember { mutableStateOf("all") }
+    var filter by remember { mutableStateOf(LibraryFilter()) }
     var showFilters by remember { mutableStateOf(false) }
     var sheet by remember { mutableStateOf<Anime?>(null) }
     val gc = gridColumns()
     val showAdult = toggles["adult"] ?: true
-    val results = remember(query, genres, sortKey, statusFilter, showAdult) {
-        compute(query, genres, sortKey, statusFilter, showAdult)
-    }
-    val activeCount = genres.size + (if (statusFilter != "all") 1 else 0) + (if (sortKey != "relevance") 1 else 0)
+    LaunchedEffect(Unit) { TaxonomyRepository.ensureLoaded() }
+    val results = remember(query, filter, showAdult) { LibraryQuery.run(query, filter, showAdult) }
+    val activeCount = filter.activeCount
     val open: (String) -> Unit = { id ->
         if (query.isNotBlank()) Store.addRecent(query.trim())
         onOpen(id)
@@ -184,14 +166,11 @@ fun LibraryScreen(onOpen: (String) -> Unit) {
 
     if (showFilters) {
         FilterSheet(
-            initGenres = genres,
-            initSort = sortKey,
-            initStatus = statusFilter,
+            initial = filter,
+            showAdult = showAdult,
             onDismiss = { showFilters = false },
-            onApply = { g, s, st ->
-                genres = g
-                sortKey = s
-                statusFilter = st
+            onApply = { f ->
+                filter = f
                 showFilters = false
             }
         )
@@ -199,33 +178,84 @@ fun LibraryScreen(onOpen: (String) -> Unit) {
     sheet?.let { QuickSheet(it, onDismiss = { sheet = null }, onOpen = onOpen) }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SectionHeader(title: String, info: String, open: Boolean, onToggle: () -> Unit) {
+    val p = LocalPalette.current
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, color = p.text, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        if (info.isNotEmpty()) {
+            Text(info, color = p.textDim, fontSize = 12.sp)
+            Spacer(Modifier.width(8.dp))
+        }
+        Icon(
+            if (open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+            null, tint = p.textDim, modifier = Modifier.size(22.dp)
+        )
+    }
+}
+
+@Composable
+private fun SectionDivider() {
+    val p = LocalPalette.current
+    Box(Modifier.fillMaxWidth().height(1.dp).background(p.textDim.copy(alpha = 0.15f)))
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun FilterSheet(
-    initGenres: Set<String>,
-    initSort: String,
-    initStatus: String,
+    initial: LibraryFilter,
+    showAdult: Boolean,
     onDismiss: () -> Unit,
-    onApply: (Set<String>, String, String) -> Unit
+    onApply: (LibraryFilter) -> Unit
 ) {
     val p = LocalPalette.current
     val ar = isArabic()
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var g by remember { mutableStateOf(initGenres) }
-    var s by remember { mutableStateOf(initSort) }
-    var st by remember { mutableStateOf(initStatus) }
-    val allGenres = remember { Seed.anime.flatMap { it.genres }.distinct().sorted() }
+    val tax by TaxonomyRepository.state.collectAsState()
+    var f by remember { mutableStateOf(initial) }
+    var openSort by remember { mutableStateOf(false) }
+    var openStatus by remember { mutableStateOf(false) }
+    var openGenres by remember { mutableStateOf(true) }
+    var openTags by remember { mutableStateOf(false) }
+    var tagQuery by remember { mutableStateOf("") }
+
+    val current = tax
+    val genreTerms = when (current) {
+        is TaxonomyState.Ready -> current.genres
+        is TaxonomyState.Error -> current.genres
+        TaxonomyState.Loading -> emptyList()
+    }
+    val tagTerms = when (current) {
+        is TaxonomyState.Ready -> current.tags
+        is TaxonomyState.Error -> emptyList()
+        TaxonomyState.Loading -> emptyList()
+    }
+    val genresShown = genreTerms.filter { showAdult || !it.adult }
+    val tagsAll = tagTerms.filter { showAdult || !it.adult }
+    val qn = normalizeText(tagQuery)
+    val tagMatches = if (qn.isEmpty()) tagsAll else tagsAll.filter {
+        normalizeText(it.name).contains(qn) || normalizeText(genreLabel(it.name, true)).contains(qn)
+    }
+    val tagsShown = tagMatches.take(TAGS_SHOWN)
+    val selectedTags = f.tags.sorted()
+
     val sortOptions = listOf(
-        "relevance" to tr("الصلة", "Relevance"),
-        "name" to t("name"),
-        "year" to t("year"),
-        "rating" to t("rating")
+        SortKey.RELEVANCE to tr("الصلة", "Relevance"),
+        SortKey.NAME to t("name"),
+        SortKey.YEAR to t("year"),
+        SortKey.RATING to t("rating")
     )
     val statusOptions = listOf(
-        "all" to tr("الكل", "All"),
-        "airing" to t("airing"),
-        "finished" to t("finished")
+        StatusFilter.ALL to tr("الكل", "All"),
+        StatusFilter.AIRING to t("airing"),
+        StatusFilter.FINISHED to t("finished")
     )
+    val sortLabel = sortOptions.first { it.first == f.sort }.second
+    val statusLabel = statusOptions.first { it.first == f.status }.second
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = state,
@@ -234,60 +264,149 @@ private fun FilterSheet(
     ) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.85f)) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-                Text(t("sort"), color = p.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    sortOptions.forEach { (k, label) -> Pill(label, s == k, { s = k }) }
-                }
-                Spacer(Modifier.height(16.dp))
-                Text(t("status"), color = p.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    statusOptions.forEach { (k, label) -> Pill(label, st == k, { st = k }) }
-                }
-                Spacer(Modifier.height(16.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        t("genres"), color = p.text, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text("${g.size}/5", color = p.textDim, fontSize = 12.sp)
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        t("clear"), color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clickable { g = emptySet() }
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                allGenres.chunked(3).forEach { row ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                SectionHeader(t("sort"), sortLabel, openSort) { openSort = !openSort }
+                if (openSort) {
+                    FlowRow(
+                        Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        row.forEach { name ->
-                            Pill(
-                                genreLabel(name, ar),
-                                name in g,
-                                { g = if (name in g) g - name else if (g.size < 5) g + name else g },
-                                Modifier.weight(1f)
-                            )
-                        }
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                        sortOptions.forEach { (k, label) -> Pill(label, f.sort == k, { f = f.copy(sort = k) }) }
                     }
                 }
+                SectionDivider()
+
+                SectionHeader(t("status"), statusLabel, openStatus) { openStatus = !openStatus }
+                if (openStatus) {
+                    FlowRow(
+                        Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        statusOptions.forEach { (k, label) -> Pill(label, f.status == k, { f = f.copy(status = k) }) }
+                    }
+                }
+                SectionDivider()
+
+                SectionHeader(t("genres"), "${f.genres.size}/${LibraryFilter.MAX_GENRES}", openGenres) { openGenres = !openGenres }
+                if (openGenres) {
+                    when (current) {
+                        TaxonomyState.Loading -> Text(
+                            tr("جاري تحميل التصنيفات...", "Loading categories..."),
+                            color = p.textDim, fontSize = 12.sp, modifier = Modifier.padding(bottom = 12.dp)
+                        )
+                        is TaxonomyState.Error -> Row(
+                            Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                tr("تعذر التحميل، تظهر التصنيفات المحلية", "Could not load, showing local categories"),
+                                color = p.textDim, fontSize = 12.sp, modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                tr("إعادة المحاولة", "Retry"), color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.clickable { TaxonomyRepository.refresh() }
+                            )
+                        }
+                        is TaxonomyState.Ready -> Unit
+                    }
+                    FlowRow(
+                        Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        genresShown.forEach { term ->
+                            val name = term.name
+                            Pill(
+                                genreLabel(name, ar),
+                                name in f.genres,
+                                {
+                                    f = if (name in f.genres) {
+                                        f.copy(genres = f.genres - name)
+                                    } else if (f.genres.size < LibraryFilter.MAX_GENRES) {
+                                        f.copy(genres = f.genres + name)
+                                    } else {
+                                        f
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+                SectionDivider()
+
+                SectionHeader(tr("الوسوم", "Tags"), if (f.tags.isEmpty()) "" else "${f.tags.size}", openTags) { openTags = !openTags }
+                if (openTags) {
+                    Text(
+                        tr("الفلترة بالوسوم تعتمد على بيانات كل أنمي", "Tag filtering depends on each anime's own data"),
+                        color = p.textDim, fontSize = 11.sp, modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                    if (tagTerms.isEmpty()) {
+                        Text(
+                            if (current is TaxonomyState.Loading) {
+                                tr("جاري تحميل الوسوم...", "Loading tags...")
+                            } else {
+                                tr("الوسوم غير متاحة الآن", "Tags are not available right now")
+                            },
+                            color = p.textDim, fontSize = 12.sp, modifier = Modifier.padding(bottom = 12.dp)
+                        )
+                    } else {
+                        HiyakoTextField(
+                            value = tagQuery,
+                            onValueChange = { tagQuery = it },
+                            hint = tr("ابحث في الوسوم", "Search tags"),
+                            modifier = Modifier.fillMaxWidth(),
+                            leading = AppIcons.search
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        if (selectedTags.isNotEmpty()) {
+                            Text(t("selected"), color = p.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.height(6.dp))
+                            FlowRow(
+                                Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                selectedTags.forEach { name ->
+                                    Pill(genreLabel(name, ar), true, { f = f.copy(tags = f.tags - name) })
+                                }
+                            }
+                        }
+                        FlowRow(
+                            Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            tagsShown.forEach { term ->
+                                val name = term.name
+                                Pill(
+                                    genreLabel(name, ar),
+                                    name in f.tags,
+                                    { f = if (name in f.tags) f.copy(tags = f.tags - name) else f.copy(tags = f.tags + name) }
+                                )
+                            }
+                        }
+                        if (tagMatches.size > TAGS_SHOWN) {
+                            Text(
+                                tr("اكتب في خانة البحث لإظهار المزيد", "Type in the search box to see more"),
+                                color = p.textDim, fontSize = 11.sp, modifier = Modifier.padding(bottom = 12.dp)
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
             }
             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PrimaryButton(
                     text = t("clear"),
                     onClick = {
-                        g = emptySet()
-                        s = "relevance"
-                        st = "all"
+                        f = LibraryFilter()
+                        tagQuery = ""
                     },
                     modifier = Modifier.weight(1f),
                     filled = false
                 )
-                PrimaryButton(text = t("apply"), onClick = { onApply(g, s, st) }, modifier = Modifier.weight(1f))
+                PrimaryButton(text = t("apply"), onClick = { onApply(f) }, modifier = Modifier.weight(1f))
             }
         }
     }

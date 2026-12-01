@@ -1,24 +1,7 @@
 package com.hiyako.app.data
 
-private val genreAr = mapOf(
-    "Action" to "أكشن",
-    "Adventure" to "مغامرة",
-    "Comedy" to "كوميديا",
-    "Drama" to "دراما",
-    "Fantasy" to "فانتازيا",
-    "Horror" to "رعب",
-    "Mystery" to "غموض",
-    "Psychological" to "نفسي",
-    "Sci-Fi" to "خيال علمي",
-    "Slice of Life" to "شريحة من الحياة",
-    "Sports" to "رياضة",
-    "Supernatural" to "خارق للطبيعة",
-    "School" to "مدرسي",
-    "Music" to "موسيقى",
-    "Historical" to "تاريخي"
-)
-
-fun genreLabel(g: String, ar: Boolean): String = if (ar) (genreAr[g] ?: g) else g
+/** Display name of a genre or tag in the app language; Arabic comes from the local layer, otherwise the original name. */
+fun genreLabel(g: String, ar: Boolean): String = ArabicTerms.label(g, ar)
 
 fun normalizeText(s: String): String {
     val sb = StringBuilder()

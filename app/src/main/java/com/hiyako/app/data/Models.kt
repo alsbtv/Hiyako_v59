@@ -29,7 +29,14 @@ data class Anime(
     val dow: Int,
     val nextEpHours: Long,
     val adult: Boolean,
-    val dub: Boolean
+    val dub: Boolean,
+    val anilistId: Int = 0,
+    val malId: Int = 0,
+    val poster: String = "",
+    val banner: String = "",
+    val tags: List<String> = emptyList(),
+    val nextEp: Int = 0,
+    val nextEpAt: Long = 0L
 )
 
 data class HistoryEntry(val animeId: String, val ep: Int, val posSec: Int, val durSec: Int, val at: Long)
