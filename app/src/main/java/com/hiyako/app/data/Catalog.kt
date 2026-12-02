@@ -18,10 +18,11 @@ import org.json.JSONObject
  * Everything downloaded is kept in the local cache; nothing about the user is sent.
  */
 object Catalog {
-    private const val KEY = "catalog_v1"
+    private const val KEY = "catalog_v2"
     private const val MAX_AGE_MS = 24L * 60L * 60L * 1000L
     private const val POPULAR_COUNT = 50
     private const val TAG = "Catalog"
+    private const val SEED_CHUNK = 8
 
     private const val FRAGMENT = "fragment M on Media { id idMal title { romaji english native } seasonYear season format status episodes " +
         "averageScore popularity favourites genres tags { name rank isMediaSpoiler } description(asHtml: false) " +
@@ -84,23 +85,27 @@ object Catalog {
             // Two independent requests: if one fails the other still fills the catalog.
             val data = JSONObject()
             var problem: Exception? = null
-            try {
-                val seeds = Seed.anime
-                val vars = JSONObject()
-                val decl = StringBuilder()
-                val body = StringBuilder()
-                for (i in seeds.indices) {
-                    vars.put("s$i", seeds[i].title)
-                    decl.append("\$s$i: String, ")
-                    body.append("s$i: Media(search: \$s$i, type: ANIME, sort: POPULARITY_DESC) { ...M } ")
+            // AniList refuses queries above complexity 500 (about 37 per title), so the Seed titles go in chunks.
+            val seeds = Seed.anime
+            for (start in seeds.indices step SEED_CHUNK) {
+                try {
+                    val end = minOf(start + SEED_CHUNK, seeds.size)
+                    val vars = JSONObject()
+                    val decl = StringBuilder()
+                    val body = StringBuilder()
+                    for (i in start until end) {
+                        vars.put("s$i", seeds[i].title)
+                        decl.append("\$s$i: String, ")
+                        body.append("s$i: Media(search: \$s$i, type: ANIME, sort: POPULARITY_DESC) { ...M } ")
+                    }
+                    val query = "query (${decl.toString().trimEnd(',', ' ')}) { $body } $FRAGMENT"
+                    copyInto(data, AniListApi.query(query, vars))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    problem = problem ?: e
+                    Log.w(TAG, "seed enrichment chunk at $start failed: ${e.message}")
                 }
-                val query = "query (${decl.toString().trimEnd(',', ' ')}) { $body } $FRAGMENT"
-                copyInto(data, AniListApi.query(query, vars))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                problem = e
-                Log.w(TAG, "seed enrichment failed: ${e.message}")
             }
             try {
                 val query = "query { pop: Page(perPage: $POPULAR_COUNT) { " +
