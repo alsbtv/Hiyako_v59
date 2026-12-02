@@ -2,6 +2,7 @@ package com.hiyako.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,9 +29,34 @@ object AppScope {
 object Net {
     val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
-        .callTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(40, TimeUnit.SECONDS)
+        .callTimeout(60, TimeUnit.SECONDS)
         .build()
+
+    /**
+     * Like execute, but an answer with a non-2xx code is returned too, together with its code.
+     * AniList answers 404 with partial data plus an errors list when one alias finds nothing.
+     */
+    suspend fun executeAny(request: Request): Pair<Int, String> = suspendCancellableCoroutine { cont ->
+        val call = client.newCall(request)
+        cont.invokeOnCancellation { call.cancel() }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                if (cont.isActive) cont.resumeWithException(e)
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                try {
+                    response.use { r ->
+                        val text = r.body?.string().orEmpty()
+                        if (cont.isActive) cont.resume(Pair(r.code, text))
+                    }
+                } catch (e: IOException) {
+                    if (cont.isActive) cont.resumeWithException(e)
+                }
+            }
+        })
+    }
 
     /** Runs one HTTP call; cancelling the coroutine cancels the call. Returns the response body text. */
     suspend fun execute(request: Request): String = suspendCancellableCoroutine { cont ->
@@ -69,17 +95,20 @@ object AniListApi {
             .header("Accept", "application/json")
             .post(payload.toString().toRequestBody(JSON_TYPE))
             .build()
-        val text = Net.execute(request)
+        val (code, text) = Net.executeAny(request)
         try {
             val root = JSONObject(text)
+            val msg = root.optJSONArray("errors")?.optJSONObject(0)?.optString("message")
             val data = root.optJSONObject("data")
             if (data == null) {
-                val msg = root.optJSONArray("errors")?.optJSONObject(0)?.optString("message")
-                throw IOException(if (msg.isNullOrEmpty()) "empty response" else msg)
+                throw IOException("HTTP $code: " + if (msg.isNullOrEmpty()) "empty response" else msg)
+            }
+            if (!msg.isNullOrEmpty() || code !in 200..299) {
+                Log.w("AniList", "partial answer, HTTP $code: $msg")
             }
             return data
         } catch (e: JSONException) {
-            throw IOException("bad json", e)
+            throw IOException("HTTP $code: bad json", e)
         }
     }
 }

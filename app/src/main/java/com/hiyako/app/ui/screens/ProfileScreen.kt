@@ -111,7 +111,7 @@ fun ProfileScreen(onOpen: (String) -> Unit) {
                     Spacer(Modifier.width(14.dp))
                     Column {
                         Text(name, color = p.text, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                        Text("@$name", color = p.textDim, fontSize = 13.sp)
+                        Text("‎@$name", color = p.textDim, fontSize = 13.sp)
                     }
                 }
             }

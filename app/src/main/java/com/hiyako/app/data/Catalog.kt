@@ -1,5 +1,7 @@
 package com.hiyako.app.data
 
+import android.util.Log
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +21,21 @@ object Catalog {
     private const val KEY = "catalog_v1"
     private const val MAX_AGE_MS = 24L * 60L * 60L * 1000L
     private const val POPULAR_COUNT = 50
+    private const val TAG = "Catalog"
+
+    private const val FRAGMENT = "fragment M on Media { id idMal title { romaji english native } seasonYear season format status episodes " +
+        "averageScore popularity favourites genres tags { name rank isMediaSpoiler } description(asHtml: false) " +
+        "studios(isMain: true) { nodes { name } } countryOfOrigin isAdult " +
+        "coverImage { extraLarge large color } bannerImage " +
+        "nextAiringEpisode { episode airingAt timeUntilAiring } startDate { year } }"
+
+    private fun copyInto(target: JSONObject, source: JSONObject) {
+        val keys = source.keys()
+        while (keys.hasNext()) {
+            val k = keys.next()
+            target.put(k, source.get(k))
+        }
+    }
 
     private val mutable = MutableStateFlow<List<Anime>>(Seed.anime)
 
@@ -64,31 +81,48 @@ object Catalog {
         if (cached != null && fresh && !force && mutable.value.size > Seed.anime.size) return
         mutableLoading.value = true
         try {
-            val seeds = Seed.anime
-            val vars = JSONObject()
-            val decl = StringBuilder()
-            val body = StringBuilder()
-            for (i in seeds.indices) {
-                vars.put("s$i", seeds[i].title)
-                decl.append("\$s$i: String, ")
-                body.append("s$i: Media(search: \$s$i, type: ANIME, sort: POPULARITY_DESC) { ...M } ")
+            // Two independent requests: if one fails the other still fills the catalog.
+            val data = JSONObject()
+            var problem: Exception? = null
+            try {
+                val seeds = Seed.anime
+                val vars = JSONObject()
+                val decl = StringBuilder()
+                val body = StringBuilder()
+                for (i in seeds.indices) {
+                    vars.put("s$i", seeds[i].title)
+                    decl.append("\$s$i: String, ")
+                    body.append("s$i: Media(search: \$s$i, type: ANIME, sort: POPULARITY_DESC) { ...M } ")
+                }
+                val query = "query (${decl.toString().trimEnd(',', ' ')}) { $body } $FRAGMENT"
+                copyInto(data, AniListApi.query(query, vars))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                problem = e
+                Log.w(TAG, "seed enrichment failed: ${e.message}")
             }
-            val query = "query (${decl.toString().trimEnd(',', ' ')}) { $body " +
-                "pop: Page(perPage: $POPULAR_COUNT) { media(type: ANIME, sort: POPULARITY_DESC, isAdult: false) { ...M } } } " +
-                "fragment M on Media { id idMal title { romaji english native } seasonYear season format status episodes " +
-                "averageScore popularity favourites genres tags { name rank isMediaSpoiler } description(asHtml: false) " +
-                "studios(isMain: true) { nodes { name } } countryOfOrigin isAdult " +
-                "coverImage { extraLarge large color } bannerImage " +
-                "nextAiringEpisode { episode airingAt timeUntilAiring } startDate { year } }"
-            val data = AniListApi.query(query, vars)
+            try {
+                val query = "query { pop: Page(perPage: $POPULAR_COUNT) { " +
+                    "media(type: ANIME, sort: POPULARITY_DESC, isAdult: false) { ...M } } } $FRAGMENT"
+                copyInto(data, AniListApi.query(query))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                problem = problem ?: e
+                Log.w(TAG, "popular list failed: ${e.message}")
+            }
+            if (data.length() == 0) throw (problem ?: IOException("empty response"))
             val merged = merge(data)
             LocalCache.put(KEY, data.toString())
             mutable.value = merged
-            mutableError.value = null
+            mutableError.value = problem?.message
+            Log.i(TAG, "catalog loaded: ${merged.size} titles, problem=${problem?.message}")
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             mutableError.value = e.message ?: "network error"
+            Log.w(TAG, "catalog load failed: ${e.message}")
         } finally {
             mutableLoading.value = false
         }
