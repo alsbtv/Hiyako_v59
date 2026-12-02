@@ -26,8 +26,39 @@ W=${SIZE%x*}
 H=${SIZE#*x}
 log "screen ${W}x${H}"
 
+# clear_anr: the emulator's Pixel Launcher sometimes shows "isn't responding" over the app.
+# Press Wait on it (it only hides the dialog) so later taps reach Hiyako.
+clear_anr() {
+  local i
+  for i in 1 2 3; do
+    dump_ui
+    if ! grep -q "isn't responding" "$OUT/ui.xml" 2> /dev/null; then
+      return 0
+    fi
+    local pos
+    pos=$(python3 - "$OUT/ui.xml" <<'PY'
+import re, sys
+import xml.etree.ElementTree as ET
+best = None
+for n in ET.parse(sys.argv[1]).iter("node"):
+    if n.attrib.get("text", "") == "Wait":
+        m = re.findall(r"\d+", n.attrib.get("bounds", ""))
+        if len(m) == 4:
+            l, t, r, b = map(int, m)
+            best = ((l + r) // 2, (t + b) // 2)
+if best:
+    print(best[0], best[1])
+PY
+)
+    log "ANR dialog found, pressing Wait at ${pos:-unknown}"
+    [ -n "$pos" ] && adb shell input tap $pos
+    sleep 2
+  done
+}
+
 # tap_text <label> [<label> ...]: taps the lowest node whose text or description equals one of the labels.
 tap_text() {
+  clear_anr
   dump_ui
   local pos
   pos=$(python3 - "$OUT/ui.xml" "$@" <<'PY'
@@ -101,6 +132,7 @@ adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&
 sleep 4
 shot 01_splash_or_home_4s
 sleep 18
+clear_anr
 shot 02_home_after_load
 
 # scroll the Home screen
@@ -125,7 +157,14 @@ fi
 # open the first card from the library grid
 adb shell input tap $((W / 4)) $((H * 4 / 10))
 sleep 4
+clear_anr
 shot 07_after_tap_card
+adb shell input swipe $((W / 2)) $((H * 7 / 10)) $((W / 2)) $((H * 3 / 10)) 400
+sleep 2
+shot 07b_details_scrolled
+adb shell input swipe $((W / 2)) $((H * 7 / 10)) $((W / 2)) $((H * 3 / 10)) 400
+sleep 2
+shot 07c_details_similar
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 
