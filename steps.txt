@@ -1,0 +1,25 @@
+[preview] screen 1080x2400
+[preview] install
+Performing Streamed Install
+Success
+[preview] launch
+[preview] screenshot 01_splash_or_home_4s (196674 bytes)
+[preview] screenshot 02_home_after_load (2409359 bytes)
+[preview] screenshot 03_home_scrolled (2628083 bytes)
+[preview] screenshot 04_home_scrolled_more (2560797 bytes)
+[preview] tap 'المكتبة Library' at 402 2290
+[preview] screenshot 05_library (1916377 bytes)
+[preview] tap filter button at 103 226
+[preview] screenshot 06_filter_open (123751 bytes)
+[preview] screenshot 07_after_tap_card (968059 bytes)
+[preview] screenshot 07b_details_scrolled (286358 bytes)
+[preview] screenshot 07c_details_similar (1067928 bytes)
+[preview] tap 'قائمتي My List' at 677 2290
+[preview] screenshot 08_mylist (356099 bytes)
+[preview] tap 'حسابي Profile' at 127 2290
+[preview] screenshot 09_profile (908194 bytes)
+[preview] tap 'الرئيسية Home' at 952 2290
+[preview] screenshot 10_home_again (2556327 bytes)
+[preview] logcat
+[preview] no crash in logcat
+[preview] done

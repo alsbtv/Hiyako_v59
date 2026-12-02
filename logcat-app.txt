@@ -1,0 +1,111 @@
+12-02 10:13:54.199 D/AndroidRuntime( 3180): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 10:13:54.229 I/AndroidRuntime( 3180): Using default boot image
+12-02 10:13:54.230 I/AndroidRuntime( 3180): Leaving lock profiling enabled
+12-02 10:13:54.574 D/AndroidRuntime( 3180): Calling main entry com.android.commands.monkey.Monkey
+12-02 10:13:54.574 W/Monkey  ( 3180): args: [-p, com.hiyako.app, -c, android.intent.category.LAUNCHER, 1]
+12-02 10:13:54.575 W/Monkey  ( 3180):  arg: "com.hiyako.app"
+12-02 10:13:54.575 W/Monkey  ( 3180): data="com.hiyako.app"
+12-02 10:13:54.807 V/SplashScreenExceptionList(  524): SplashScreen checking exception for package com.hiyako.app (target sdk:34) -> false
+12-02 10:13:54.833 V/WindowManagerShell(  841): Transition requested: android.os.BinderProxy@5a2359e TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.hiyako.app/.MainActivity } baseActivity=ComponentInfo{com.hiyako.app/com.hiyako.app.MainActivity} topActivity=ComponentInfo{com.hiyako.app/com.hiyako.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.hiyako.app/com.hiyako.app.MainActivity} numActivities=1 lastActiveTime=51981 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@89b287f} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{1a1204c com.hiyako.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-02 10:13:54.852 I/ActivityTaskManager(  524): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.hiyako.app/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-02 10:13:55.019 I/ActivityManager(  524): Start proc 3285:com.hiyako.app/u0a192 for next-top-activity {com.hiyako.app/com.hiyako.app.MainActivity}
+12-02 10:13:55.044 I/AndroidRuntime( 3180): VM exiting with result code 0.
+12-02 10:13:55.087 I/com.hiyako.app( 3285): Using CollectorTypeCC GC.
+12-02 10:13:55.111 W/com.hiyako.app( 3285): Unexpected CPU variant for x86: x86_64.
+12-02 10:13:55.111 W/com.hiyako.app( 3285): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-02 10:13:55.120 E/com.hiyako.app( 3285): Not starting debugger since process cannot load the jdwp agent.
+12-02 10:13:55.141 D/CoreBackPreview(  524): Window{651f2ed u0 Splash Screen com.hiyako.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b10e22a, mPriority=0, mIsAnimationCallback=false}
+12-02 10:13:55.447 D/nativeloader( 3285): Configuring clns-6 for other apk /data/app/~~5EebyGc8zY8A0j_9cFyp9A==/com.hiyako.app-B6yAnl1bqZ8tqjYdUXiLbw==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~5EebyGc8zY8A0j_9cFyp9A==/com.hiyako.app-B6yAnl1bqZ8tqjYdUXiLbw==/lib/x86_64:/data/app/~~5EebyGc8zY8A0j_9cFyp9A==/com.hiyako.app-B6yAnl1bqZ8tqjYdUXiLbw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.hiyako.app
+12-02 10:13:55.479 V/GraphicsEnvironment( 3285): ANGLE GameManagerService for com.hiyako.app: false
+12-02 10:13:55.479 V/GraphicsEnvironment( 3285): com.hiyako.app is not listed in per-application setting
+12-02 10:13:55.740 V/WindowManager(  524): Sent Transition #7 createdAt=12-02 10:13:54.740 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.hiyako.app/.MainActivity } baseActivity=ComponentInfo{com.hiyako.app/com.hiyako.app.MainActivity} topActivity=ComponentInfo{com.hiyako.app/com.hiyako.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.hiyako.app/com.hiyako.app.MainActivity} numActivities=1 lastActiveTime=51981 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{29b766d Task{aa10c9e #8 type=standard A=10192:com.hiyako.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{f94d2a2 com.hiyako.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-02 10:13:55.742 V/WindowManager(  524):     info={id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{29b766d Task{aa10c9e #8 type=standard A=10192:com.hiyako.app}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xfe26c97 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{f060c69 Task{d60ad42 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xe2dfd85 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-02 10:13:56.185 D/CoreBackPreview(  524): Window{3086386 u0 com.hiyako.app/com.hiyako.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@313780d, mPriority=0, mIsAnimationCallback=false}
+12-02 10:13:56.841 I/ActivityTaskManager(  524): Displayed com.hiyako.app/.MainActivity for user 0: +2s111ms
+12-02 10:13:56.991 W/InputManager-JNI(  524): Input channel object '651f2ed Splash Screen com.hiyako.app (client)' was disposed without first being removed with the input manager!
+12-02 10:13:56.992 D/CoreBackPreview(  524): Window{651f2ed u0 Splash Screen com.hiyako.app EXITING}: Setting back callback null
+12-02 10:13:57.678 I/ImeTracker(  524): com.hiyako.app:5b628ba7: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-02 10:13:57.678 I/ImeTracker(  524): com.hiyako.app:5b628ba7: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-02 10:13:57.700 I/GoogleInputMethodService( 1560): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hiyako.app fieldId=0 fieldName=null extras=null}, false)
+12-02 10:13:57.848 I/Catalog ( 3285): catalog loaded: 56 titles, problem=null
+12-02 10:13:58.720 I/SdkSandboxManager(  524): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.hiyako.app, mAppProcessToken='null'}
+12-02 10:13:59.234 W/com.hiyako.app( 3285): Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-02 10:13:59.234 W/com.hiyako.app( 3285): Common causes for lock verification issues are non-optimized dex code
+12-02 10:13:59.234 W/com.hiyako.app( 3285): and incorrect proguard optimizations.
+12-02 10:13:59.235 W/com.hiyako.app( 3285): Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-02 10:13:59.235 W/com.hiyako.app( 3285): Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-02 10:13:59.235 W/com.hiyako.app( 3285): Method void androidx.compose.runtime.snapshots.SnapshotStateList.update(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-02 10:13:59.235 W/com.hiyako.app( 3285): Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-02 10:14:00.694 D/CarrierSvcBindHelper( 1057): onPackageAdded: com.hiyako.app
+12-02 10:14:00.698 D/ImsResolver( 1057): maybeAddedImsService, packageName: com.hiyako.app
+12-02 10:14:01.080 W/com.hiyako.app( 3285): Long monitor contention with owner DefaultDispatcher-worker-1 (3336) at java.lang.Object kotlin.SynchronizedLazyImpl.getValue()(LazyJVM.kt:69) waiters=0 in java.lang.Object kotlin.SynchronizedLazyImpl.getValue() for 366ms
+12-02 10:14:04.085 D/ProfileInstaller( 3285): Installing profile for com.hiyako.app
+12-02 10:14:08.456 I/SafetyLabelChangedBroadcastReceiver(  856): received broadcast packageName: com.hiyako.app, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-02 10:14:13.034 I/AiAiEcho( 1652): AppFetcherImplV2 updateApps package:[com.hiyako.app], userId:[0], reason:[package is added.].
+12-02 10:14:14.557 I/com.hiyako.app( 3285): Background concurrent copying GC freed 405089(13MB) AllocSpace objects, 61(3556KB) LOS objects, 49% free, 7738KB/15MB, paused 28us,11us total 528.104ms
+12-02 10:14:18.402 I/BlockstoreStorage( 1465): Clearing Blockstore Data for package com.hiyako.app [CONTEXT service_id=258 ]
+12-02 10:14:18.544 I/FontLog ( 1412): Package com.hiyako.app has no metadata [CONTEXT service_id=132 ]
+12-02 10:14:19.273 D/AndroidRuntime( 4703): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 10:14:19.301 I/AndroidRuntime( 4703): Using default boot image
+12-02 10:14:19.301 I/AndroidRuntime( 4703): Leaving lock profiling enabled
+12-02 10:14:19.646 D/AndroidRuntime( 4703): Calling main entry com.android.commands.uiautomator.Launcher
+12-02 10:14:21.236 D/AndroidRuntime( 4703): Shutting down VM
+12-02 10:14:32.587 D/AndroidRuntime( 4993): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 10:14:32.600 I/AndroidRuntime( 4993): Using default boot image
+12-02 10:14:32.600 I/AndroidRuntime( 4993): Leaving lock profiling enabled
+12-02 10:14:32.842 D/AndroidRuntime( 4993): Calling main entry com.android.commands.uiautomator.Launcher
+12-02 10:14:33.931 D/AndroidRuntime( 4993): Shutting down VM
+12-02 10:14:34.869 D/AndroidRuntime( 5046): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 10:14:34.877 I/AndroidRuntime( 5046): Using default boot image
+12-02 10:14:34.877 I/AndroidRuntime( 5046): Leaving lock profiling enabled
+12-02 10:14:34.966 D/AndroidRuntime( 5046): Calling main entry com.android.commands.uiautomator.Launcher
+12-02 10:14:36.152 D/AndroidRuntime( 5046): Shutting down VM
+12-02 10:14:37.676 I/com.hiyako.app( 3285): Background young concurrent copying GC freed 76840(5329KB) AllocSpace objects, 10(200KB) LOS objects, 35% free, 10034KB/15MB, paused 80us,1.954ms total 261.617ms
+12-02 10:14:40.948 D/AndroidRuntime( 5135): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 10:14:40.952 I/AndroidRuntime( 5135): Using default boot image
+12-02 10:14:40.952 I/AndroidRuntime( 5135): Leaving lock profiling enabled
+12-02 10:14:41.103 D/AndroidRuntime( 5135): Calling main entry com.android.commands.uiautomator.Launcher
+12-02 10:14:42.217 D/AndroidRuntime( 5135): Shutting down VM
+12-02 10:14:44.043 I/ImeTracker(  524): com.hiyako.app:dd72554c: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-02 10:14:44.044 I/ImeTracker(  524): com.hiyako.app:dd72554c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-02 10:14:44.072 I/GoogleInputMethodService( 1560): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hiyako.app fieldId=0 fieldName=null extras=null}, false)
+12-02 10:14:49.399 I/ImeTracker(  524): com.hiyako.app:f8fccf4f: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-02 10:14:49.399 I/ImeTracker(  524): com.hiyako.app:f8fccf4f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-02 10:14:49.413 I/GoogleInputMethodService( 1560): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hiyako.app fieldId=0 fieldName=null extras=null}, false)
+12-02 10:14:51.951 W/com.hiyako.app( 3285): Cleared Reference was only reachable from finalizer (only reported once)
+12-02 10:14:51.953 I/com.hiyako.app( 3285): NativeAlloc concurrent copying GC freed 150115(6158KB) AllocSpace objects, 30(736KB) LOS objects, 49% free, 7961KB/15MB, paused 22us,13us total 505.159ms
+12-02 10:14:54.399 D/AndroidRuntime( 5407): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 10:14:54.404 I/AndroidRuntime( 5407): Using default boot image
+12-02 10:14:54.405 I/AndroidRuntime( 5407): Leaving lock profiling enabled
+12-02 10:14:54.715 D/AndroidRuntime( 5407): Calling main entry com.android.commands.uiautomator.Launcher
+12-02 10:14:55.817 D/AndroidRuntime( 5407): Shutting down VM
+12-02 10:15:06.744 D/AndroidRuntime( 5891): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 10:15:06.748 I/AndroidRuntime( 5891): Using default boot image
+12-02 10:15:06.748 I/AndroidRuntime( 5891): Leaving lock profiling enabled
+12-02 10:15:06.905 D/AndroidRuntime( 5891): Calling main entry com.android.commands.uiautomator.Launcher
+12-02 10:15:08.004 D/AndroidRuntime( 5891): Shutting down VM
+12-02 10:15:08.981 D/AndroidRuntime( 5907): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 10:15:08.987 I/AndroidRuntime( 5907): Using default boot image
+12-02 10:15:08.987 I/AndroidRuntime( 5907): Leaving lock profiling enabled
+12-02 10:15:09.103 D/AndroidRuntime( 5907): Calling main entry com.android.commands.uiautomator.Launcher
+12-02 10:15:10.164 D/AndroidRuntime( 5907): Shutting down VM
+12-02 10:15:15.292 D/AndroidRuntime( 6088): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 10:15:15.310 I/AndroidRuntime( 6088): Using default boot image
+12-02 10:15:15.314 I/AndroidRuntime( 6088): Leaving lock profiling enabled
+12-02 10:15:15.550 D/AndroidRuntime( 6088): Calling main entry com.android.commands.uiautomator.Launcher
+12-02 10:15:16.677 D/AndroidRuntime( 6088): Shutting down VM
+12-02 10:15:17.938 D/AndroidRuntime( 6110): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 10:15:17.960 I/AndroidRuntime( 6110): Using default boot image
+12-02 10:15:17.961 I/AndroidRuntime( 6110): Leaving lock profiling enabled
+12-02 10:15:18.204 D/AndroidRuntime( 6110): Calling main entry com.android.commands.uiautomator.Launcher
+12-02 10:15:19.289 D/AndroidRuntime( 6110): Shutting down VM
+12-02 10:15:24.052 D/AndroidRuntime( 6137): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 10:15:24.068 I/AndroidRuntime( 6137): Using default boot image
+12-02 10:15:24.068 I/AndroidRuntime( 6137): Leaving lock profiling enabled
+12-02 10:15:24.263 D/AndroidRuntime( 6137): Calling main entry com.android.commands.uiautomator.Launcher
+12-02 10:15:25.336 D/AndroidRuntime( 6137): Shutting down VM
+12-02 10:15:26.297 D/AndroidRuntime( 6197): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-02 10:15:26.301 I/AndroidRuntime( 6197): Using default boot image
+12-02 10:15:26.301 I/AndroidRuntime( 6197): Leaving lock profiling enabled
+12-02 10:15:26.475 D/AndroidRuntime( 6197): Calling main entry com.android.commands.uiautomator.Launcher
+12-02 10:15:27.534 D/AndroidRuntime( 6197): Shutting down VM
